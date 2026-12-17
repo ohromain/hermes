@@ -59,4 +59,4 @@ Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus de dé
 
 ## Auteurs
 
-- [@romain-x](https://www.github.com/romain-x)
+- [@me](https://www.github.com/ohromain)
