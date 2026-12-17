@@ -1,8 +1,8 @@
 # Hermes
 
-Un serveur de chat TCP minimaliste en Go 🐹
+Un serveur de chat TCP minimaliste en Rust 🦀
 
-![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-2024-CE422B?logo=rust&logoColor=white)
 ![Licence](https://img.shields.io/badge/Licence-MIT-green)
 
 
@@ -10,21 +10,25 @@ Un serveur de chat TCP minimaliste en Go 🐹
 > Ce projet n'a pas vocation à être mis en production : il a été réalisé avant tout dans un but d'apprentissage.
 
 
+> [!NOTE]
+> Hermes a d'abord été écrit en Go, puis réécrit en Rust. La version Go est toujours disponible sur la branche [`go`](https://github.com/ohromain/hermes/tree/go).
+
+
 ## Prérequis
 
-- [Go](https://go.dev/dl/) 1.27 ou supérieur
+- [Rust](https://www.rust-lang.org/tools/install) 1.85 ou supérieur (édition 2024)
 - `nc` (netcat) pour se connecter, ou n'importe quel client TCP
 
 
 ## Utilisation
 
-Lancer le serveur :
+Lancer le serveur, puis saisir le port d'écoute quand il est demandé :
 
 ```sh
-go run ./cmd/server
+cargo run
 ```
 
-Se connecter au chat :
+Se connecter au chat depuis la même machine (en remplaçant `8090` par le port choisi) :
 
 ```sh
 nc localhost 8090
@@ -32,23 +36,21 @@ nc localhost 8090
 
 - Choisir un pseudo
 - Écrire un message : tout le monde le reçoit
-- `/leave` pour quitter le chat sans fermer le serveur pour les autres
+- Fermer la connexion (`Ctrl+C` dans `nc`) pour quitter le chat sans arrêter le serveur pour les autres
+
+> [!NOTE]
+> Le serveur écoute uniquement sur `127.0.0.1` : on ne peut s'y connecter que depuis la machine qui le fait tourner.
 
 
 ## Structure
 
 ```
-cmd/
-└── server/
-    └── main.go      démarre le serveur, accepte les connexions
-internal/
-├── design/
-│   └── design.go    bannière ASCII affichée à la connexion
-├── identity/
-│   ├── identity.go  demande un pseudo et crée l'utilisateur
-│   └── user.go      type utilisateur et liste des connectés
-└── handlers/
-    └── handle.go    lit les messages et les envoie aux autres
+src/
+├── main.rs      demande le port et démarre le serveur
+├── server.rs    accepte les connexions, un thread par client
+├── session.rs   demande un pseudo, puis lit les messages du client
+├── room.rs      liste des connectés et envoi des messages aux autres
+└── ui.rs        bannière ASCII et mise en forme des messages
 ```
 
 
@@ -59,4 +61,4 @@ Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus de dé
 
 ## Auteurs
 
-- [@romain-x](https://www.github.com/romain-x)
+- [@ohromain](https://www.github.com/ohromain)
