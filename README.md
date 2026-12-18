@@ -50,7 +50,7 @@ src/
 ├── server.rs    accepte les connexions, un thread par client
 ├── session.rs   demande un pseudo, puis lit les messages du client
 ├── room.rs      liste des connectés et envoi des messages aux autres
-└── ui.rs        bannière ASCII et mise en forme des messages
+└── ui.rs        bannière, messages du chat et journal du serveur
 ```
 
 

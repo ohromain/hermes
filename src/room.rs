@@ -1,10 +1,13 @@
+// Hermes · salon partagé et diffusion des messages
+// Auteur : ohromain
+
 use std::collections::HashMap;
 use std::fmt;
 use std::io::Write;
 use std::net::TcpStream;
 use std::sync::Mutex;
 
-use crate::ui::{message_others, message_you};
+use crate::ui::{incoming, prompt};
 
 pub struct Room {
     users: Mutex<HashMap<String, TcpStream>>,
@@ -35,8 +38,8 @@ impl Room {
             return Err(JoinError::EmptyName);
         }
 
-        // Same lock for the check and the insert
-        // so two users can't take the same name
+        // Même verrou pour la vérification et l'insertion,
+        // pour que deux utilisateurs ne prennent pas le même pseudo
         let mut users = self.users.lock().unwrap();
         if users.contains_key(name) {
             return Err(JoinError::NameTaken);
@@ -49,14 +52,20 @@ impl Room {
         self.users.lock().unwrap().remove(name);
     }
 
+    /// Renvoie le nombre d'utilisateurs actuellement connectés
+    pub fn count(&self) -> usize {
+        self.users.lock().unwrap().len()
+    }
+
+    /// Envoie le message donné à tous les utilisateurs connectés
     pub fn broadcast(&self, from: &str, msg: &str) {
 
         for (name, stream) in self.users.lock().unwrap().iter_mut() {
 
             let text = if name != from {
-                message_others(from, name, msg)
+                incoming(from, name, msg)
             } else {
-                format!("\n{}", message_you(from))
+                format!("\n{}", prompt(from))
             };
 
             if let Err(e) = stream.write_all(text.as_bytes()) {
