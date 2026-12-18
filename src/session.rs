@@ -1,15 +1,18 @@
+// Hermes · cycle de vie d'un client
+// Auteur : ohromain
+
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
 
 use crate::room::Room;
-use crate::ui::{CLEAR_SCREEN, header};
+use crate::ui;
 
 struct Session {
     stream: TcpStream,
     name: String,
 }
 
-/// The whole life of a client: name, join, chat, leave
+/// Toute la vie d'un client : pseudo, arrivée, discussion, départ
 pub fn run(stream: TcpStream, room: &Room) -> io::Result<()> {
     let session = Session::new(stream)?;
 
@@ -17,9 +20,12 @@ pub fn run(stream: TcpStream, room: &Room) -> io::Result<()> {
         return send(&session.stream, &format!("\nConnection refused: {e}\n"));
     }
 
-    // No `?` here: the user must always leave the room
+    println!("{}", ui::log_join(&session.name, room.count()));
+
+    // Pas de `?` ici : l'utilisateur doit toujours quitter le salon
     let result = session.chat(room);
     room.leave(&session.name);
+    println!("{}", ui::log_leave(&session.name, room.count()));
     result
 }
 
@@ -41,8 +47,7 @@ impl Session {
     fn chat(&self, room: &Room) -> io::Result<()> {
         let mut stream = &self.stream;
 
-        send(stream, CLEAR_SCREEN)?;
-        send(stream, &header(&self.name))?;
+        send(stream, &ui::welcome(&self.name, room.count()))?;
 
         let mut buffer = [0u8; 1024];
         loop {

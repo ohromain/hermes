@@ -1,3 +1,6 @@
+// Hermes · point d'entrée, demande du port
+// Auteur : ohromain
+
 use std::io::{self, Write};
 
 mod room;
@@ -7,9 +10,9 @@ mod ui;
 
 fn main() -> io::Result<()> {
 
-    println!("\x1b[90m⧓ Hermes\n\x1b[0m");
+    println!("{}", ui::banner());
 
-    print!("Port : ");
+    print!("  Port : ");
     io::stdout().flush()?;
 
     let mut port = String::new();
